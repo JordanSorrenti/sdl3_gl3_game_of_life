@@ -32,7 +32,10 @@ GameOfLifeSim::GameOfLifeSim(int width, int height) {
   current_iteration = 0;
 }
 
-GameOfLifeSim::~GameOfLifeSim() { free(grid); }
+GameOfLifeSim::~GameOfLifeSim() {
+  free(grid);
+  free(off_grid);
+}
 
 bool GameOfLifeSim::isAlive(int x, int y) {
   int idx = idxForCoord(x, y);
