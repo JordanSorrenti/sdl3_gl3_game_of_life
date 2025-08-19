@@ -1,0 +1,18 @@
+
+struct GameOfLifeSim {
+  bool *grid, *off_grid;
+  int grid_w, grid_h;
+  int current_iteration;
+
+  GameOfLifeSim(int width, int height);
+  ~GameOfLifeSim();
+  bool isAlive(int x, int y);
+  void setAlive(int x, int y);
+  void setDead(int x, int y);
+  void iterate();
+  int getCurrentIteration();
+
+private:
+  int idxForCoord(int x, int y);
+  int neighborCount(int x, int y);
+};
