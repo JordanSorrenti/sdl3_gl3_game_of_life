@@ -1,0 +1,79 @@
+
+#include "imgui.h"
+#include "imgui_impl_opengl3.h"
+#include "imgui_impl_sdl3.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_video.h>
+#include <glad/glad.h>
+
+void imgui_menu() {
+  if (!ImGui::Begin("info window")) {
+    ImGui::End();
+    return;
+  }
+
+  if (ImGui::ArrowButton("##left", ImGuiDir_Left)) {
+  }
+  ImGui::SameLine();
+  if (ImGui::ArrowButton("##right", ImGuiDir_Right)) {
+  }
+  ImGui::SameLine();
+  ImGui::Text("step %d", 5);
+  if (ImGui::Button("play")) {
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("pause")) {
+  }
+
+  ImGui::End();
+}
+
+int main() {
+  SDL_Init(SDL_INIT_VIDEO);
+
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+
+  SDL_Window *window =
+      SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
+  SDL_GLContext glcontext = SDL_GL_CreateContext(window);
+
+  gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
+
+  ImGui::CreateContext();
+  // ImGuiIO &io = ImGui::GetIO();
+
+  ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
+  ImGui_ImplOpenGL3_Init("#version 130");
+
+  glClearColor(1.0, 0.0, 0.0, 1.0);
+  int should_quit = 0;
+  while (!should_quit) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      ImGui_ImplSDL3_ProcessEvent(&event);
+      switch (event.type) {
+      case SDL_EVENT_QUIT:
+        should_quit = 1;
+        break;
+      }
+    }
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
+
+    // ImGui::ShowDemoWindow();
+    imgui_menu();
+
+    ImGui::Render();
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    SDL_GL_SwapWindow(window);
+  }
+
+  return 0;
+}
