@@ -10,23 +10,23 @@
 #include <cstdio>
 #include <glad/glad.h>
 
+GameOfLifeSim gsim(16, 16);
+
 void imgui_menu() {
   if (!ImGui::Begin("info window")) {
     ImGui::End();
     return;
   }
 
-  if (ImGui::ArrowButton("##left", ImGuiDir_Left)) {
-  }
-  ImGui::SameLine();
-  if (ImGui::ArrowButton("##right", ImGuiDir_Right)) {
-  }
-  ImGui::SameLine();
-  ImGui::Text("step %d", 5);
+  ImGui::Text("step %d", gsim.getCurrentIteration());
   if (ImGui::Button("play")) {
   }
   ImGui::SameLine();
   if (ImGui::Button("pause")) {
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("step")) {
+    gsim.iterate();
   }
 
   ImGui::End();
@@ -51,31 +51,15 @@ int main() {
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
 
-  GameOfLifeSim gsim = GameOfLifeSim(16, 16);
   gsim.setAlive(0, 2);
   gsim.setAlive(1, 2);
   gsim.setAlive(2, 2);
   gsim.setAlive(2, 1);
   gsim.setAlive(1, 0);
-  gsim.debugPrint();
-  printf("\n");
-  gsim.iterate();
-  gsim.debugPrint();
-  printf("\n");
-  gsim.iterate();
-  gsim.debugPrint();
-  printf("\n");
-  gsim.iterate();
-  gsim.debugPrint();
-  printf("\n");
-  gsim.iterate();
-  gsim.debugPrint();
-  printf("\n");
-  gsim.iterate();
-  gsim.debugPrint();
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;
+  int last_printed_iteration = -1;
   while (!should_quit) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -93,6 +77,12 @@ int main() {
 
     // ImGui::ShowDemoWindow();
     imgui_menu();
+
+    if (last_printed_iteration != gsim.getCurrentIteration()) {
+      printf("Iteration %d:\n", gsim.getCurrentIteration());
+      gsim.debugPrint();
+      last_printed_iteration = gsim.getCurrentIteration();
+    }
 
     ImGui::Render();
     glClear(GL_COLOR_BUFFER_BIT);
