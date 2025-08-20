@@ -7,6 +7,7 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_video.h>
+#include <cstdio>
 #include <glad/glad.h>
 
 void imgui_menu() {
@@ -51,7 +52,26 @@ int main() {
   ImGui_ImplOpenGL3_Init("#version 130");
 
   GameOfLifeSim gsim = GameOfLifeSim(16, 16);
+  gsim.setAlive(0, 2);
+  gsim.setAlive(1, 2);
   gsim.setAlive(2, 2);
+  gsim.setAlive(2, 1);
+  gsim.setAlive(1, 0);
+  gsim.debugPrint();
+  printf("\n");
+  gsim.iterate();
+  gsim.debugPrint();
+  printf("\n");
+  gsim.iterate();
+  gsim.debugPrint();
+  printf("\n");
+  gsim.iterate();
+  gsim.debugPrint();
+  printf("\n");
+  gsim.iterate();
+  gsim.debugPrint();
+  printf("\n");
+  gsim.iterate();
   gsim.debugPrint();
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
