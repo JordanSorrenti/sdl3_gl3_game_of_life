@@ -1,4 +1,5 @@
 
+#include "game_of_life_sim.hpp"
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
@@ -48,6 +49,10 @@ int main() {
 
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
+
+  GameOfLifeSim gsim = GameOfLifeSim(16, 16);
+  gsim.setAlive(2, 2);
+  gsim.debugPrint();
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;

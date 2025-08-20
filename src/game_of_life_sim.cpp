@@ -1,4 +1,6 @@
 #include "game_of_life_sim.hpp"
+#include <cassert>
+#include <cstdio>
 #include <stdlib.h>
 
 int GameOfLifeSim::idxForCoord(int x, int y) {
@@ -78,3 +80,21 @@ void GameOfLifeSim::iterate() {
   current_iteration++;
 }
 int GameOfLifeSim::getCurrentIteration() { return current_iteration; }
+
+void GameOfLifeSim::debugPrint() {
+  char buf_storage[4096 + 2];
+  assert(grid_w <= 4096);
+  char *buf = buf_storage;
+  buf[grid_w] = '\n';
+  buf[grid_w + 1] = '\0';
+  for (int y = grid_h - 1; y >= 0; y--) {
+    for (int x = 0; x < grid_w; x++) {
+      if (isAlive(x, y)) {
+        buf[x] = '#';
+      } else {
+        buf[x] = '.';
+      }
+    }
+    printf("%s", buf);
+  }
+}
