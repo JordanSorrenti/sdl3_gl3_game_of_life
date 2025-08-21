@@ -84,6 +84,7 @@ int main() {
       printf("Iteration %d:\n", gsim.getCurrentIteration());
       gsim.debugPrint();
       last_printed_iteration = gsim.getCurrentIteration();
+      gdraw.updateGrid(gsim.getGrid());
     }
 
     ImGui::Render();

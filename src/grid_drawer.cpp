@@ -61,14 +61,6 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
   glGenTextures(1, &tex);
   // temp code to test texture
   {
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 2, 2, 0, GL_RED, GL_UNSIGNED_BYTE,
-                 (unsigned char[4]){0, 127, 127, 255});
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   }
 }
 
@@ -76,10 +68,28 @@ GridDrawer::GridDrawer(int w, int h) {
   grid_w = w;
   grid_h = h;
   setup_grid_gl(prog, vbo, vao, tex);
+  tex_buf = (unsigned char *)malloc(w * h);
 }
-GridDrawer::~GridDrawer() {}
+GridDrawer::~GridDrawer() { free(tex_buf); }
 
-void GridDrawer::updateGrid(const bool *grid) {}
+void GridDrawer::updateGrid(const bool *grid) {
+  int grid_idxs = grid_w * grid_h;
+  for (int i = 0; i < grid_idxs; i++) {
+    if (grid[i]) {
+      tex_buf[i] = 255;
+    } else {
+      tex_buf[i] = 0;
+    }
+  }
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, tex);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, grid_w, grid_h, 0, GL_RED,
+               GL_UNSIGNED_BYTE, tex_buf);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+}
 
 void GridDrawer::draw() {
   glUseProgram(prog);
