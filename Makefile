@@ -1,4 +1,4 @@
-CFLAGS+= -Wall -Iextern/glad/include -Iextern/imgui
+CFLAGS+= -g -Wall -Iextern/glad/include -Iextern/imgui
 LIBS+= -lSDL3 -lm
 
 all: main.out

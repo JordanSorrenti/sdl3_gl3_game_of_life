@@ -46,6 +46,8 @@ bool GameOfLifeSim::isAlive(int x, int y) {
   return grid[idx];
 }
 
+const bool *GameOfLifeSim::getGrid() { return (const bool *)grid; }
+
 void GameOfLifeSim::setAlive(int x, int y) {
   int idx = idxForCoord(x, y);
   if (idx < 0)

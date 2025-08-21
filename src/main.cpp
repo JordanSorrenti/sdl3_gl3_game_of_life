@@ -1,5 +1,6 @@
 
 #include "game_of_life_sim.hpp"
+#include "grid_drawer.hpp"
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
@@ -56,6 +57,7 @@ int main() {
   gsim.setAlive(2, 2);
   gsim.setAlive(2, 1);
   gsim.setAlive(1, 0);
+  GridDrawer gdraw = GridDrawer(16, 16);
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;
@@ -86,6 +88,7 @@ int main() {
 
     ImGui::Render();
     glClear(GL_COLOR_BUFFER_BIT);
+    gdraw.draw();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     SDL_GL_SwapWindow(window);
   }

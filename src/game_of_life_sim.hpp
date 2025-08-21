@@ -8,6 +8,7 @@ struct GameOfLifeSim {
   GameOfLifeSim(int width, int height);
   ~GameOfLifeSim();
   bool isAlive(int x, int y);
+  const bool *getGrid();
   void setAlive(int x, int y);
   void setDead(int x, int y);
   void iterate();
