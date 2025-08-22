@@ -7,6 +7,7 @@ bool gridIsAlive(unsigned char *grid, int w, int h, int x, int y);
 
 class GameOfLifeSim {
 public:
+  virtual ~GameOfLifeSim() {};
   virtual void init(int width, int height) = 0;
   virtual bool hasInit() = 0;
   virtual bool isAlive(int x, int y) = 0;

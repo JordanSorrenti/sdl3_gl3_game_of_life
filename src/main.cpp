@@ -12,7 +12,7 @@
 #include <cstdio>
 #include <glad/glad.h>
 
-GameOfLifeSimCPU gsim = GameOfLifeSimCPU();
+GameOfLifeSim *gsim;
 int iterations_per_second = 10;
 bool currently_playing = false;
 Uint64 last_iter_time_ns = 0;
@@ -20,22 +20,55 @@ Uint64 play_last_tick = 0;
 Uint64 target_frame_time = 100000000; // 100ms
 int max_iters_per_frame = 1;
 int frame_rate = 60;
+bool sim_active = false;
+int size[2] = {64, 64};
+
+void sim_start(int width, int height) {
+  gsim = new GameOfLifeSimCPU();
+  gsim->init(width, height);
+  gsim->setAlive(0, 2);
+  gsim->setAlive(1, 2);
+  gsim->setAlive(2, 2);
+  gsim->setAlive(2, 1);
+  gsim->setAlive(1, 0);
+}
+
+void sim_exit() { delete gsim; }
 
 void sim_iter() {
   Uint64 start_tick = SDL_GetTicksNS();
-  gsim.iterate();
+  gsim->iterate();
   Uint64 end_tick = SDL_GetTicksNS();
   last_iter_time_ns = end_tick - start_tick;
   play_last_tick = end_tick;
 }
 
-void imgui_menu() {
+void imgui_sim_start_menu() {
+  if (!ImGui::Begin("start window")) {
+    ImGui::End();
+    return;
+  }
+  ImGui::InputInt2("width, height", size);
+  if (ImGui::Button("Start")) {
+    sim_start(size[0], size[1]);
+    sim_active = true;
+  }
+  ImGui::End();
+}
+
+void imgui_sim_active_menu() {
   if (!ImGui::Begin("info window")) {
     ImGui::End();
     return;
   }
+  if (ImGui::Button("Exit sim")) {
+    sim_exit();
+    sim_active = false;
+    ImGui::End();
+    return;
+  }
 
-  ImGui::Text("step %d", gsim.getCurrentIteration());
+  ImGui::Text("step %d", gsim->getCurrentIteration());
   bool to_play = currently_playing;
 
   if (currently_playing)
@@ -113,12 +146,6 @@ int main() {
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
 
-  gsim.init(64, 64);
-  gsim.setAlive(0, 2);
-  gsim.setAlive(1, 2);
-  gsim.setAlive(2, 2);
-  gsim.setAlive(2, 1);
-  gsim.setAlive(1, 0);
   GridDrawer gdraw = GridDrawer();
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
@@ -141,22 +168,32 @@ int main() {
     ImGui::NewFrame();
 
     ImGui::ShowDemoWindow();
-    imgui_menu();
 
-    if (currently_playing) {
-      play_sim();
+    if (!sim_active) {
+      imgui_sim_start_menu();
     }
 
-    if (last_printed_iteration != gsim.getCurrentIteration()) {
-      // printf("Iteration %d:\n", gsim.getCurrentIteration());
-      // gsim.debugPrint();
-      last_printed_iteration = gsim.getCurrentIteration();
-      grid_texture = gsim.getGridTexture();
+    if (sim_active) {
+      imgui_sim_active_menu();
+      if (sim_active) {
+
+        if (currently_playing) {
+          play_sim();
+        }
+
+        if (last_printed_iteration != gsim->getCurrentIteration()) {
+          // printf("Iteration %d:\n", gsim.getCurrentIteration());
+          // gsim.debugPrint();
+          last_printed_iteration = gsim->getCurrentIteration();
+          grid_texture = gsim->getGridTexture();
+        }
+      }
     }
 
     ImGui::Render();
     glClear(GL_COLOR_BUFFER_BIT);
-    gdraw.draw(grid_texture);
+    if (sim_active)
+      gdraw.draw(grid_texture);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     SDL_GL_SwapWindow(window);
   }
