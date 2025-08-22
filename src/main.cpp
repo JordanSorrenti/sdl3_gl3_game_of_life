@@ -11,7 +11,6 @@
 #include <cstdio>
 #include <glad/glad.h>
 
-// GameOfLifeSim gsim(64, 64);
 GameOfLifeSimCPU gsim = GameOfLifeSimCPU();
 
 void imgui_menu() {
