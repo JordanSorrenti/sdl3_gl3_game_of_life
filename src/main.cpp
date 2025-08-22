@@ -64,7 +64,8 @@ void imgui_menu() {
     ImGui::EndDisabled();
   if (last_iter_time_ns != 0) {
     ImGui::SameLine();
-    ImGui::Text("Iteration ns: %lu", last_iter_time_ns);
+    ImGui::Text("Iteration ms: %lu.%lu", last_iter_time_ns / 1000000,
+                last_iter_time_ns - ((last_iter_time_ns / 1000000) * 1000000));
   }
 
   if (currently_playing != to_play)
