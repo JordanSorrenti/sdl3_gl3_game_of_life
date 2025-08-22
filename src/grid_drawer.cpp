@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
-                          unsigned int &vao, unsigned int &tex) {
+                          unsigned int &vao) {
 
   const char *vert_str = "#version 330 core\n"
                          "in vec2 vert_uv;\n"
@@ -57,21 +57,11 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
                  (float[6][2]){{0, 0}, {1, 0}, {0, 1}, {0, 1}, {1, 0}, {1, 1}},
                  GL_STATIC_DRAW);
   }
-
-  glGenTextures(1, &tex);
-  // temp code to test texture
-  {
-  }
 }
 
-GridDrawer::GridDrawer(int w, int h) {
-  grid_w = w;
-  grid_h = h;
-  setup_grid_gl(prog, vbo, vao, tex);
-  tex_buf = (unsigned char *)malloc(w * h);
-}
-GridDrawer::~GridDrawer() { free(tex_buf); }
-
+GridDrawer::GridDrawer() { setup_grid_gl(prog, vbo, vao); }
+// GridDrawer::~GridDrawer() { free(tex_buf); }
+/*
 void GridDrawer::updateGrid(const bool *grid) {
   int grid_idxs = grid_w * grid_h;
   for (int i = 0; i < grid_idxs; i++) {
@@ -90,11 +80,12 @@ void GridDrawer::updateGrid(const bool *grid) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 }
+*/
 
-void GridDrawer::draw() {
+void GridDrawer::draw(unsigned int grid_texture) {
   glUseProgram(prog);
   glBindVertexArray(vao);
   glActiveTexture(GL_TEXTURE0);
-  glBindTexture(GL_TEXTURE_2D, tex);
+  glBindTexture(GL_TEXTURE_2D, grid_texture);
   glDrawArrays(GL_TRIANGLES, 0, 6);
 }

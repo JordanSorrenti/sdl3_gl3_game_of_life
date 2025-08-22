@@ -28,22 +28,22 @@ bool gridIsAlive(unsigned char *grid, int w, int h, int x, int y);
 
 class GameOfLifeSim {
 public:
-  virtual void init(int width, int height);
-  virtual bool hasInit();
-  virtual bool isAlive(int x, int y);
-  virtual void setAlive(int x, int y);
-  virtual void setDead(int x, int y);
-  virtual void iterate();
-  virtual int getCurrentIteration();
+  virtual void init(int width, int height) = 0;
+  virtual bool hasInit() = 0;
+  virtual bool isAlive(int x, int y) = 0;
+  virtual void setAlive(int x, int y) = 0;
+  virtual void setDead(int x, int y) = 0;
+  virtual void iterate() = 0;
+  virtual int getCurrentIteration() = 0;
 
   // uploads pending data to texture if needed before returning
-  virtual unsigned int getGridTexture();
+  virtual unsigned int getGridTexture() = 0;
 
-  virtual void getGridArray(unsigned char *grid_out);
-  virtual void debugPrint();
+  virtual void getGridArray(unsigned char *grid_out) = 0;
+  virtual void debugPrint() = 0;
 };
 
-class GameOfLifeSimCPU final : GameOfLifeSim {
+class GameOfLifeSimCPU final : public GameOfLifeSim {
 public:
   ~GameOfLifeSimCPU();
   virtual void init(int width, int height);

@@ -11,7 +11,8 @@
 #include <cstdio>
 #include <glad/glad.h>
 
-GameOfLifeSim gsim(64, 64);
+// GameOfLifeSim gsim(64, 64);
+GameOfLifeSimCPU gsim = GameOfLifeSimCPU();
 
 void imgui_menu() {
   if (!ImGui::Begin("info window")) {
@@ -52,16 +53,18 @@ int main() {
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
 
+  gsim.init(64, 64);
   gsim.setAlive(0, 2);
   gsim.setAlive(1, 2);
   gsim.setAlive(2, 2);
   gsim.setAlive(2, 1);
   gsim.setAlive(1, 0);
-  GridDrawer gdraw = GridDrawer(gsim.grid_w, gsim.grid_h);
+  GridDrawer gdraw = GridDrawer();
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;
   int last_printed_iteration = -1;
+  unsigned int grid_texture;
   while (!should_quit) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -84,12 +87,12 @@ int main() {
       printf("Iteration %d:\n", gsim.getCurrentIteration());
       gsim.debugPrint();
       last_printed_iteration = gsim.getCurrentIteration();
-      gdraw.updateGrid(gsim.getGrid());
+      grid_texture = gsim.getGridTexture();
     }
 
     ImGui::Render();
     glClear(GL_COLOR_BUFFER_BIT);
-    gdraw.draw();
+    gdraw.draw(grid_texture);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     SDL_GL_SwapWindow(window);
   }

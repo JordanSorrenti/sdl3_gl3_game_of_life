@@ -28,7 +28,7 @@ bool gridIsAlive(unsigned char *grid, int w, int h, int x, int y) {
   int idx = gridIdxForCoord(w, h, x, y);
   if (idx < 0)
     return false;
-  return grid[idx];
+  return grid[idx] == 255;
 }
 
 int GameOfLifeSimCPU::idxForCoord(int x, int y) {
@@ -54,6 +54,8 @@ void GameOfLifeSimCPU::init(int width, int height) {
   has_init = true;
 }
 
+bool GameOfLifeSimCPU::hasInit() { return has_init; }
+
 GameOfLifeSimCPU::~GameOfLifeSimCPU() {
   if (has_init) {
     free(grid);
@@ -65,7 +67,7 @@ void GameOfLifeSimCPU::setAlive(int x, int y) {
   int idx = idxForCoord(x, y);
   if (idx < 0)
     return;
-  grid[idx] = true;
+  grid[idx] = 255;
   texture_needs_updating = true;
 }
 
@@ -73,7 +75,7 @@ void GameOfLifeSimCPU::setDead(int x, int y) {
   int idx = idxForCoord(x, y);
   if (idx < 0)
     return;
-  grid[idx] = false;
+  grid[idx] = 0;
 }
 
 void GameOfLifeSimCPU::iterate() {
@@ -83,9 +85,9 @@ void GameOfLifeSimCPU::iterate() {
       int idx = idxForCoord(x, y);
       if (idx < 0)
         continue;
-      bool to_alive = false;
+      unsigned char to_alive = 0;
       if (neighbor_count == 3 || (neighbor_count == 2 && isAlive(x, y))) {
-        to_alive = true;
+        to_alive = 255;
       }
       off_grid[idx] = to_alive;
     }
