@@ -7,11 +7,27 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <cstdio>
 #include <glad/glad.h>
 
 GameOfLifeSimCPU gsim = GameOfLifeSimCPU();
+int iterations_per_second = 10;
+bool currently_playing = false;
+Uint64 last_iter_time_ns = 0;
+Uint64 play_last_tick = 0;
+Uint64 target_frame_time = 100000000; // 100ms
+int max_iters_per_frame = 1;
+int frame_rate = 60;
+
+void sim_iter() {
+  Uint64 start_tick = SDL_GetTicksNS();
+  gsim.iterate();
+  Uint64 end_tick = SDL_GetTicksNS();
+  last_iter_time_ns = end_tick - start_tick;
+  play_last_tick = end_tick;
+}
 
 void imgui_menu() {
   if (!ImGui::Begin("info window")) {
@@ -20,17 +36,61 @@ void imgui_menu() {
   }
 
   ImGui::Text("step %d", gsim.getCurrentIteration());
+  bool to_play = currently_playing;
+
+  if (currently_playing)
+    ImGui::BeginDisabled();
   if (ImGui::Button("play")) {
+    to_play = true;
   }
+  if (currently_playing)
+    ImGui::EndDisabled();
+  else
+    ImGui::BeginDisabled();
   ImGui::SameLine();
   if (ImGui::Button("pause")) {
+    to_play = false;
   }
+  if (!currently_playing)
+    ImGui::EndDisabled();
+  else
+    ImGui::BeginDisabled();
   ImGui::SameLine();
   if (ImGui::Button("step")) {
-    gsim.iterate();
+    // gsim.iterate();
+    sim_iter();
+  }
+  if (currently_playing)
+    ImGui::EndDisabled();
+  if (last_iter_time_ns != 0) {
+    ImGui::SameLine();
+    ImGui::Text("Iteration ns: %lu", last_iter_time_ns);
+  }
+
+  if (currently_playing != to_play)
+    currently_playing = to_play;
+
+  ImGui::Text("Iterations per second:");
+  if (ImGui::InputInt("##iterations_per_second", &iterations_per_second)) {
+    if (iterations_per_second < 1)
+      iterations_per_second = 1;
+    max_iters_per_frame = (iterations_per_second / frame_rate) +
+                          ((iterations_per_second % frame_rate) != 0 ? 1 : 0);
+    target_frame_time = 1000000000 /* 1s */ / iterations_per_second;
   }
 
   ImGui::End();
+}
+
+void play_sim() {
+  Uint64 curr_tick = SDL_GetTicksNS();
+  int iter_count = 0;
+  while ((curr_tick - play_last_tick) > target_frame_time &&
+         iter_count < max_iters_per_frame) {
+    sim_iter();
+    iter_count++;
+    curr_tick = SDL_GetTicksNS();
+  }
 }
 
 int main() {
@@ -79,12 +139,16 @@ int main() {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    // ImGui::ShowDemoWindow();
+    ImGui::ShowDemoWindow();
     imgui_menu();
 
+    if (currently_playing) {
+      play_sim();
+    }
+
     if (last_printed_iteration != gsim.getCurrentIteration()) {
-      printf("Iteration %d:\n", gsim.getCurrentIteration());
-      gsim.debugPrint();
+      // printf("Iteration %d:\n", gsim.getCurrentIteration());
+      // gsim.debugPrint();
       last_printed_iteration = gsim.getCurrentIteration();
       grid_texture = gsim.getGridTexture();
     }
