@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <glad/glad.h>
 
-GameOfLifeSim gsim(16, 16);
+GameOfLifeSim gsim(64, 64);
 
 void imgui_menu() {
   if (!ImGui::Begin("info window")) {
@@ -57,7 +57,7 @@ int main() {
   gsim.setAlive(2, 2);
   gsim.setAlive(2, 1);
   gsim.setAlive(1, 0);
-  GridDrawer gdraw = GridDrawer(16, 16);
+  GridDrawer gdraw = GridDrawer(gsim.grid_w, gsim.grid_h);
 
   glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;

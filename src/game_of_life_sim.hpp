@@ -1,5 +1,6 @@
 #ifndef GAME_OF_LIFE_SIM_H
 #define GAME_OF_LIFE_SIM_H
+/*
 struct GameOfLifeSim {
   bool *grid, *off_grid;
   int grid_w, grid_h;
@@ -19,4 +20,66 @@ private:
   int idxForCoord(int x, int y);
   int neighborCount(int x, int y);
 };
+*/
+
+int gridIdxForCoord(int w, int h, int x, int y);
+int gridNeighborCount(unsigned char *grid, int w, int h, int x, int y);
+bool gridIsAlive(unsigned char *grid, int w, int h, int x, int y);
+
+class GameOfLifeSim {
+public:
+  virtual void init(int width, int height);
+  virtual bool hasInit();
+  virtual bool isAlive(int x, int y);
+  virtual void setAlive(int x, int y);
+  virtual void setDead(int x, int y);
+  virtual void iterate();
+  virtual int getCurrentIteration();
+
+  // uploads pending data to texture if needed before returning
+  virtual unsigned int getGridTexture();
+
+  virtual void getGridArray(unsigned char *grid_out);
+  virtual void debugPrint();
+};
+
+class GameOfLifeSimCPU final : GameOfLifeSim {
+public:
+  ~GameOfLifeSimCPU();
+  virtual void init(int width, int height);
+  virtual bool hasInit();
+  virtual bool isAlive(int x, int y);
+  virtual void setAlive(int x, int y);
+  virtual void setDead(int x, int y);
+  virtual void iterate();
+  virtual int getCurrentIteration();
+
+  // uploads pending data to texture if needed before returning
+  virtual unsigned int getGridTexture();
+
+  virtual void getGridArray(unsigned char *grid_out);
+  virtual void debugPrint();
+
+private:
+  int current_iteration;
+  int width, height;
+  // grid is double buffered, needed for iteration
+  unsigned char *grid, *off_grid;
+  unsigned int grid_texture;
+  bool has_init;
+  bool texture_needs_updating;
+
+  int idxForCoord(int x, int y);
+  int neighborCount(int x, int y);
+};
+/*
+class GameOfLifeSimGPU : GameOfLifeSim {
+private:
+  int current_iteration;
+  int width, height;
+  unsigned int grid_texture;
+  // TODO add other stuff (shader prog and whatever)
+};
+*/
+
 #endif
