@@ -2,13 +2,9 @@
 #define GRID_DRAWER_H
 
 struct GridDrawer {
-  // int grid_w, grid_h;
-  unsigned int prog, vbo, vao; // tex;
-  // unsigned char *tex_buf;
-  GridDrawer();
-  //~GridDrawer();
+  unsigned int prog, vbo, vao;
 
-  // void updateGrid(const bool *grid);
+  GridDrawer();
   void draw(unsigned int grid_texture);
 };
 
