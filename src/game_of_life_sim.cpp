@@ -31,6 +31,24 @@ bool gridIsAlive(unsigned char *grid, int w, int h, int x, int y) {
   return grid[idx] == 255;
 }
 
+void gridDebugPrint(unsigned char *grid, int width, int height) {
+  char buf_storage[4096 + 2];
+  assert(width <= 4096);
+  char *buf = buf_storage;
+  buf[width] = '\n';
+  buf[width + 1] = '\0';
+  for (int y = height - 1; y >= 0; y--) {
+    for (int x = 0; x < width; x++) {
+      if (gridIsAlive(grid, width, height, x, y)) {
+        buf[x] = '#';
+      } else {
+        buf[x] = '.';
+      }
+    }
+    printf("%s", buf);
+  }
+}
+
 int GameOfLifeSimCPU::idxForCoord(int x, int y) {
   return gridIdxForCoord(width, height, x, y);
 }
@@ -124,20 +142,77 @@ void GameOfLifeSimCPU::getGridArray(unsigned char *grid_out) {
   }
 }
 
-void GameOfLifeSimCPU::debugPrint() {
-  char buf_storage[4096 + 2];
-  assert(width <= 4096);
-  char *buf = buf_storage;
-  buf[width] = '\n';
-  buf[width + 1] = '\0';
-  for (int y = height - 1; y >= 0; y--) {
-    for (int x = 0; x < width; x++) {
-      if (isAlive(x, y)) {
-        buf[x] = '#';
-      } else {
-        buf[x] = '.';
-      }
+void GameOfLifeSimCPU::debugPrint() { gridDebugPrint(grid, width, height); }
+
+static void grid_gpu_clear_texture(unsigned int framebuffer,
+                                   unsigned int tex_to_clear) {
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         tex_to_clear, 0);
+  glClearColor(0.0, 0.0, 0.0, 1.0);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+GameOfLifeSimGPU::~GameOfLifeSimGPU() { free(cpu_grid); }
+void GameOfLifeSimGPU::init(int width, int height) {
+  this->width = width;
+  this->height = height;
+  cpu_grid = (unsigned char *)malloc(width * height);
+  cpu_grid_needs_updating = true;
+  current_iteration = 0;
+  glGenFramebuffers(1, &grid_framebuffer);
+  {
+    unsigned int texs[2];
+    glGenTextures(2, &texs[0]);
+    glActiveTexture(GL_TEXTURE0);
+    for (int i = 0; i < 2; i++) {
+      unsigned int tex = texs[i];
+      glBindTexture(GL_TEXTURE_2D, tex);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED,
+                   GL_UNSIGNED_BYTE, NULL);
+      glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      grid_gpu_clear_texture(grid_framebuffer, tex);
     }
-    printf("%s", buf);
+    grid_texture = texs[0];
+    off_grid_texture = texs[1];
   }
+  has_init = true;
+}
+bool GameOfLifeSimGPU::hasInit() { return has_init; }
+bool GameOfLifeSimGPU::isAlive(int x, int y) {
+  if (cpu_grid_needs_updating)
+    updateCPUGrid();
+  return gridIsAlive(cpu_grid, width, height, x, y);
+}
+void GameOfLifeSimGPU::setAlive(int x, int y) { updateTexel(x, y, 255); }
+void GameOfLifeSimGPU::setDead(int x, int y) { updateTexel(x, y, 0); }
+void GameOfLifeSimGPU::iterate() { current_iteration++; }
+int GameOfLifeSimGPU::getCurrentIteration() { return current_iteration; }
+unsigned int GameOfLifeSimGPU::getGridTexture() { return grid_texture; }
+
+void GameOfLifeSimGPU::getGridArray(unsigned char *grid_out) {}
+void GameOfLifeSimGPU::debugPrint() {
+  if (cpu_grid_needs_updating)
+    updateCPUGrid();
+  gridDebugPrint(cpu_grid, width, height);
+}
+
+void GameOfLifeSimGPU::updateCPUGrid() {
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, grid_texture);
+  glGetTexImage(GL_TEXTURE_2D, 0, GL_RED, GL_UNSIGNED_BYTE, (void *)cpu_grid);
+  cpu_grid_needs_updating = true;
+}
+
+void GameOfLifeSimGPU::updateTexel(int x, int y, unsigned char value) {
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, grid_texture);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, 1, 1, GL_RED, GL_UNSIGNED_BYTE,
+                  &value);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  cpu_grid_needs_updating = true;
 }

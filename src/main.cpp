@@ -24,7 +24,7 @@ bool sim_active = false;
 int size[2] = {64, 64};
 
 void sim_start(int width, int height) {
-  gsim = new GameOfLifeSimCPU();
+  gsim = new GameOfLifeSimGPU();
   gsim->init(width, height);
   gsim->setAlive(0, 2);
   gsim->setAlive(1, 2);
@@ -148,7 +148,6 @@ int main() {
 
   GridDrawer gdraw = GridDrawer();
 
-  glClearColor(1.0, 0.0, 0.0, 1.0);
   int should_quit = 0;
   int last_printed_iteration = -1;
   unsigned int grid_texture;
@@ -182,8 +181,8 @@ int main() {
         }
 
         if (last_printed_iteration != gsim->getCurrentIteration()) {
-          // printf("Iteration %d:\n", gsim.getCurrentIteration());
-          // gsim.debugPrint();
+          // printf("Iteration %d:\n", gsim->getCurrentIteration());
+          // gsim->debugPrint();
           last_printed_iteration = gsim->getCurrentIteration();
           grid_texture = gsim->getGridTexture();
         }
@@ -191,6 +190,7 @@ int main() {
     }
 
     ImGui::Render();
+    glClearColor(1.0, 0.0, 0.0, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);
     if (sim_active)
       gdraw.draw(grid_texture);

@@ -52,14 +52,32 @@ private:
   int idxForCoord(int x, int y);
   int neighborCount(int x, int y);
 };
-/*
-class GameOfLifeSimGPU : GameOfLifeSim {
+class GameOfLifeSimGPU final : public GameOfLifeSim {
+public:
+  ~GameOfLifeSimGPU();
+  void init(int width, int height);
+  bool hasInit();
+  bool isAlive(int x, int y);
+  void setAlive(int x, int y);
+  void setDead(int x, int y);
+  void iterate();
+  int getCurrentIteration();
+  unsigned int getGridTexture();
+
+  void getGridArray(unsigned char *grid_out);
+  void debugPrint();
+
 private:
   int current_iteration;
   int width, height;
-  unsigned int grid_texture;
-  // TODO add other stuff (shader prog and whatever)
+  unsigned int grid_texture, off_grid_texture;
+  unsigned int grid_framebuffer;
+  unsigned char *cpu_grid;
+  bool cpu_grid_needs_updating;
+  bool has_init;
+
+  void updateCPUGrid();
+  void updateTexel(int x, int y, unsigned char value);
 };
-*/
 
 #endif
