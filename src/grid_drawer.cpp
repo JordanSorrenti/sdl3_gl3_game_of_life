@@ -40,6 +40,8 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
     glAttachShader(prog, fshad);
     glLinkProgram(prog);
     glUseProgram(prog);
+    glDeleteShader(vshad);
+    glDeleteShader(fshad);
     glUniform1i(glGetUniformLocation(prog, "grid_tex"), 0);
   }
 
@@ -60,6 +62,11 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
 }
 
 GridDrawer::GridDrawer() { setup_grid_gl(prog, vbo, vao); }
+GridDrawer::~GridDrawer() {
+  glDeleteProgram(prog);
+  glDeleteVertexArrays(1, &vao);
+  glDeleteBuffers(1, &vbo);
+}
 
 void GridDrawer::draw(unsigned int grid_texture) {
   glUseProgram(prog);

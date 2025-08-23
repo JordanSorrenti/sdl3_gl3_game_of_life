@@ -78,6 +78,7 @@ GameOfLifeSimCPU::~GameOfLifeSimCPU() {
   if (has_init) {
     free(grid);
     free(off_grid);
+    glDeleteTextures(1, &grid_texture);
   }
 }
 
@@ -154,7 +155,16 @@ static void grid_gpu_clear_texture(unsigned int framebuffer,
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-GameOfLifeSimGPU::~GameOfLifeSimGPU() { free(cpu_grid); }
+GameOfLifeSimGPU::~GameOfLifeSimGPU() {
+  if (has_init) {
+    free(cpu_grid);
+    unsigned int texs[2] = {grid_texture, off_grid_texture};
+    glDeleteTextures(2, &texs[0]);
+    glDeleteProgram(prog);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &vbo);
+  }
+}
 void GameOfLifeSimGPU::init(int width, int height) {
   this->width = width;
   this->height = height;
@@ -251,6 +261,8 @@ void GameOfLifeSimGPU::init(int width, int height) {
       glAttachShader(prog, fshad);
       glLinkProgram(prog);
       glUseProgram(prog);
+      glDeleteShader(vshad);
+      glDeleteShader(fshad);
       glUniform1i(glGetUniformLocation(prog, "grid_tex"), 0);
     }
 

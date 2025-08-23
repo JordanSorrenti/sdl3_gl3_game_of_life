@@ -147,9 +147,11 @@ int main() {
   ImGui_ImplOpenGL3_Init("#version 130");
 
   GridDrawer gdraw = GridDrawer();
+  /* for testing using renderdoc on first frame
   sim_start(64, 64);
   sim_active = true;
   currently_playing = true;
+  */
 
   int should_quit = 0;
   int last_printed_iteration = -1;
