@@ -26,19 +26,19 @@ public:
 class GameOfLifeSimCPU final : public GameOfLifeSim {
 public:
   ~GameOfLifeSimCPU();
-  virtual void init(int width, int height);
-  virtual bool hasInit();
-  virtual bool isAlive(int x, int y);
-  virtual void setAlive(int x, int y);
-  virtual void setDead(int x, int y);
-  virtual void iterate();
-  virtual int getCurrentIteration();
+  void init(int width, int height);
+  bool hasInit();
+  bool isAlive(int x, int y);
+  void setAlive(int x, int y);
+  void setDead(int x, int y);
+  void iterate();
+  int getCurrentIteration();
 
   // uploads pending data to texture if needed before returning
-  virtual unsigned int getGridTexture();
+  unsigned int getGridTexture();
 
-  virtual void getGridArray(unsigned char *grid_out);
-  virtual void debugPrint();
+  void getGridArray(unsigned char *grid_out);
+  void debugPrint();
 
 private:
   int current_iteration;
