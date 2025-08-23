@@ -12,6 +12,11 @@
 #include <cstdio>
 #include <glad/glad.h>
 
+enum {
+  GAME_OF_LIFE_SIM_CPU,
+  GAME_OF_LIFE_SIM_GPU,
+};
+
 GameOfLifeSim *gsim;
 int iterations_per_second = 10;
 bool currently_playing = false;
@@ -22,9 +27,16 @@ int max_iters_per_frame = 1;
 int frame_rate = 60;
 bool sim_active = false;
 int size[2] = {64, 64};
+int game_of_life_impl = GAME_OF_LIFE_SIM_CPU;
 
-void sim_start(int width, int height) {
-  gsim = new GameOfLifeSimGPU();
+const int MIN_GRID_DIMENSION = 16;
+const int MAX_GRID_DIMENSION = 4096;
+
+void sim_start(int width, int height, int impl) {
+  if (impl == GAME_OF_LIFE_SIM_GPU)
+    gsim = new GameOfLifeSimGPU;
+  else
+    gsim = new GameOfLifeSimCPU;
   gsim->init(width, height);
   gsim->setAlive(0, 2);
   gsim->setAlive(1, 2);
@@ -48,9 +60,19 @@ void imgui_sim_start_menu() {
     ImGui::End();
     return;
   }
-  ImGui::InputInt2("width, height", size);
+  ImGui::RadioButton("cpu impl", &game_of_life_impl, GAME_OF_LIFE_SIM_CPU);
+  ImGui::SameLine();
+  ImGui::RadioButton("gpu impl", &game_of_life_impl, GAME_OF_LIFE_SIM_GPU);
+  if (ImGui::InputInt2("width, height", size)) {
+    for (int i = 0; i < 2; i++) {
+      if (size[i] < MIN_GRID_DIMENSION)
+        size[i] = MIN_GRID_DIMENSION;
+      else if (size[i] > MAX_GRID_DIMENSION)
+        size[i] = MAX_GRID_DIMENSION;
+    }
+  }
   if (ImGui::Button("Start")) {
-    sim_start(size[0], size[1]);
+    sim_start(size[0], size[1], game_of_life_impl);
     sim_active = true;
   }
   ImGui::End();
