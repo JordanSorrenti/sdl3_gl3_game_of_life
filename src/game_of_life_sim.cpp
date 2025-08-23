@@ -179,6 +179,98 @@ void GameOfLifeSimGPU::init(int width, int height) {
     grid_texture = texs[0];
     off_grid_texture = texs[1];
   }
+
+  {
+
+    const char *vert_str = "#version 330 core\n"
+                           "in vec2 vert_uv;\n"
+                           "out vec2 uv;\n"
+                           "void main(){\n"
+                           "\tuv = vert_uv;\n"
+                           "\tgl_Position = vec4((vert_uv * "
+                           "vec2(2.0,2.0))-vec2(1.0,1.0), 0.0, 1.0);\n"
+                           "}\n";
+
+    const char *frag_str =
+        "#version 330 core\n"
+        "in vec2 uv;\n"
+        "out vec4 frag_color;\n"
+        "uniform sampler2D grid_tex;\n"
+        /*
+"const ivec2 offsets[8] = ivec2[8]( ivec2(-1,-1), ivec2(0,-1), "
+"ivec2(1,-1), ivec2(-1, 0), ivec2(1, 0), ivec2(-1, 1), ivec2(0, 1), "
+"ivec2(1, 1) );\n"
+        */
+        "void main(){\n"
+        "\tvec3 dead_color = vec3(0.0,0.0,0.0);\n"
+        "\tvec3 alive_color = vec3(1.0,1.0,1.0);\n"
+        "\tint neighbor_count = 0;\n"
+        /*
+"\tfor (int i = 0; i < 8; i++){\n"
+"\t\tif (textureOffset(grid_tex, uv, offsets[i]).r != 0.0) "
+"neighbor_count++;\n"
+"\t}\n"
+        */
+        "\tif (textureOffset(grid_tex, uv, ivec2(-1,-1)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(0,-1)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(1,-1)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(-1,0)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(1,0)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(-1,1)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(0,1)).r != 0.0) "
+        "neighbor_count++;\n"
+        "\tif (textureOffset(grid_tex, uv, ivec2(1,1)).r != 0.0) "
+        "neighbor_count++;\n"
+        //"\tfloat aliveness = texture(grid_tex, uv).r;\n"
+        "\tfloat aliveness = 0.0;\n"
+        "\tfloat prev_aliveness = texture(grid_tex, uv).r;\n"
+        "\tif (prev_aliveness == 1.0 && (neighbor_count == 2 || neighbor_count "
+        "== 3)) aliveness = 1.0;\n"
+        "\telse if (prev_aliveness == 0.0 && neighbor_count == 3) aliveness = "
+        "1.0;\n"
+        "\tfrag_color = vec4(aliveness, 0.0, 0.0, 1.0);\n"
+        "}\n";
+
+    {
+      unsigned int vshad = glCreateShader(GL_VERTEX_SHADER);
+      glShaderSource(vshad, 1, &vert_str, NULL);
+      glCompileShader(vshad);
+
+      unsigned int fshad = glCreateShader(GL_FRAGMENT_SHADER);
+      glShaderSource(fshad, 1, &frag_str, NULL);
+      glCompileShader(fshad);
+
+      prog = glCreateProgram();
+      glAttachShader(prog, vshad);
+      glAttachShader(prog, fshad);
+      glLinkProgram(prog);
+      glUseProgram(prog);
+      glUniform1i(glGetUniformLocation(prog, "grid_tex"), 0);
+    }
+
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+
+    {
+      glGenBuffers(1, &vbo);
+      glBindBuffer(GL_ARRAY_BUFFER, vbo);
+      int uv_idx = glGetAttribLocation(prog, "vert_uv");
+      glEnableVertexAttribArray(uv_idx);
+      glVertexAttribPointer(uv_idx, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2,
+                            NULL);
+      glBufferData(
+          GL_ARRAY_BUFFER, sizeof(float) * 6 * 2,
+          (float[6][2]){{0, 0}, {1, 0}, {0, 1}, {0, 1}, {1, 0}, {1, 1}},
+          GL_STATIC_DRAW);
+    }
+  }
+
   has_init = true;
 }
 bool GameOfLifeSimGPU::hasInit() { return has_init; }
@@ -189,7 +281,28 @@ bool GameOfLifeSimGPU::isAlive(int x, int y) {
 }
 void GameOfLifeSimGPU::setAlive(int x, int y) { updateTexel(x, y, 255); }
 void GameOfLifeSimGPU::setDead(int x, int y) { updateTexel(x, y, 0); }
-void GameOfLifeSimGPU::iterate() { current_iteration++; }
+void GameOfLifeSimGPU::iterate() {
+  glBindFramebuffer(GL_FRAMEBUFFER, grid_framebuffer);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         off_grid_texture, 0);
+  glViewport(0, 0, width, height);
+  glClearColor(0.0, 0.0, 0.0, 1.0);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  glUseProgram(prog);
+  glBindVertexArray(vao);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, grid_texture);
+
+  glDrawArrays(GL_TRIANGLES, 0, 6);
+
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+  unsigned int swp = grid_texture;
+  grid_texture = off_grid_texture;
+  off_grid_texture = swp;
+  current_iteration++;
+}
 int GameOfLifeSimGPU::getCurrentIteration() { return current_iteration; }
 unsigned int GameOfLifeSimGPU::getGridTexture() { return grid_texture; }
 

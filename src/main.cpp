@@ -147,6 +147,9 @@ int main() {
   ImGui_ImplOpenGL3_Init("#version 130");
 
   GridDrawer gdraw = GridDrawer();
+  sim_start(64, 64);
+  sim_active = true;
+  currently_playing = true;
 
   int should_quit = 0;
   int last_printed_iteration = -1;
@@ -189,6 +192,7 @@ int main() {
       }
     }
 
+    glViewport(0, 0, 720, 480);
     ImGui::Render();
     glClearColor(1.0, 0.0, 0.0, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);

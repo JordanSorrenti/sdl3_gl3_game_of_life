@@ -72,6 +72,7 @@ private:
   int width, height;
   unsigned int grid_texture, off_grid_texture;
   unsigned int grid_framebuffer;
+  unsigned int prog, vao, vbo;
   unsigned char *cpu_grid;
   bool cpu_grid_needs_updating;
   bool has_init;
