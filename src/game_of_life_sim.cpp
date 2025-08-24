@@ -309,6 +309,7 @@ void GameOfLifeSimGPU::iterate() {
   glDrawArrays(GL_TRIANGLES, 0, 6);
 
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  // glFlush();
 
   unsigned int swp = grid_texture;
   grid_texture = off_grid_texture;

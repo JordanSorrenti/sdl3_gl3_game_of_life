@@ -23,6 +23,7 @@ bool currently_playing = false;
 Uint64 last_iter_time_ns = 0;
 Uint64 play_last_tick = 0;
 Uint64 target_frame_time = 100000000; // 100ms
+Uint64 play_counter = 0;
 int max_iters_per_frame = 1;
 int frame_rate = 60;
 bool sim_active = false;
@@ -74,6 +75,7 @@ void imgui_sim_start_menu() {
   if (ImGui::Button("Start")) {
     sim_start(size[0], size[1], game_of_life_impl);
     sim_active = true;
+    play_counter = SDL_GetTicksNS();
   }
   ImGui::End();
 }
@@ -97,6 +99,7 @@ void imgui_sim_active_menu() {
     ImGui::BeginDisabled();
   if (ImGui::Button("play")) {
     to_play = true;
+    play_counter = SDL_GetTicksNS();
   }
   if (currently_playing)
     ImGui::EndDisabled();
@@ -140,6 +143,18 @@ void imgui_sim_active_menu() {
 
 void play_sim() {
   Uint64 curr_tick = SDL_GetTicksNS();
+  Uint64 play_counter_diff = curr_tick - play_counter;
+  int iters = play_counter_diff / target_frame_time;
+  if (iters > max_iters_per_frame) {
+    iters = max_iters_per_frame;
+    play_counter = curr_tick;
+  } else {
+    play_counter += target_frame_time * iters;
+  }
+  for (int i = 0; i < iters; i++) {
+    sim_iter();
+  }
+  /*
   int iter_count = 0;
   while ((curr_tick - play_last_tick) > target_frame_time &&
          iter_count < max_iters_per_frame) {
@@ -147,6 +162,7 @@ void play_sim() {
     iter_count++;
     curr_tick = SDL_GetTicksNS();
   }
+  */
 }
 
 int main() {
