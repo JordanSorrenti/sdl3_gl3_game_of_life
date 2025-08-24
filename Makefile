@@ -1,7 +1,7 @@
 CFLAGS+= -g -Wall -Iextern/glad/include -Iextern/imgui
 LIBS+= -lSDL3 -lm
 
-all: build/main.out
+all: build/main.out build_web/main.html
 
 build:
 	mkdir build
@@ -11,6 +11,15 @@ build/imgui.o: imgui_stu.cpp extern/imgui/*.cpp build
 
 build/main.out: stu.cpp src/*.cpp build/imgui.o 
 	$(CXX) $(CFLAGS) -o $@ stu.cpp build/imgui.o $(LIBS)
+
+build_web:
+	mkdir build_web
+
+build_web/imgui.o: imgui_stu.cpp extern/imgui/*.cpp build_web
+	emcc -Iextern/SDL3_includes -c imgui_stu.cpp -o $@
+
+build_web/main.html: stu.cpp build_web/imgui.o src/*.cpp
+	emcc -Iextern/SDL3_includes -Iextern/glad/include -Iextern/imgui -o $@ stu.cpp build_web/imgui.o build_web/libSDL3.a -lm
 
 FORCE:
 

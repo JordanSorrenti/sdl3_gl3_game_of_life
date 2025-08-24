@@ -6,12 +6,17 @@
 #include "imgui_impl_sdl3.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
-#include <SDL3/SDL_main.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <cstdio>
 #include <glad/glad.h>
 #include <stdlib.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#else
+#include <SDL3/SDL_main.h>
+#endif
 
 enum {
   GAME_OF_LIFE_SIM_CPU,
@@ -189,10 +194,14 @@ int main() {
 
   last_printed_iteration = -1;
   grid_texture = 0;
+#ifdef __EMSCRIPTEN__
+  emscripten_set_main_loop(main_loop, 0, 1);
+#else
   should_quit = 0;
   while (!should_quit) {
     main_loop();
   }
+#endif
 
   return 0;
 }
@@ -203,7 +212,11 @@ void main_loop() {
     ImGui_ImplSDL3_ProcessEvent(&event);
     switch (event.type) {
     case SDL_EVENT_QUIT:
+#ifdef __EMSCRIPTEN__
+      emscripten_cancel_main_loop(); /* this should "kill" the app. */
+#else
       should_quit = 1;
+#endif
       break;
     }
   }
