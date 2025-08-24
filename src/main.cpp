@@ -34,17 +34,15 @@ int game_of_life_impl = GAME_OF_LIFE_SIM_CPU;
 const int MIN_GRID_DIMENSION = 16;
 const int MAX_GRID_DIMENSION = 4096;
 
+void sim_random() { gsim->randomiseGrid(SDL_GetTicks()); }
+
 void sim_start(int width, int height, int impl) {
   if (impl == GAME_OF_LIFE_SIM_GPU)
     gsim = new GameOfLifeSimGPU;
   else
     gsim = new GameOfLifeSimCPU;
   gsim->init(width, height);
-  gsim->setAlive(0, 2);
-  gsim->setAlive(1, 2);
-  gsim->setAlive(2, 2);
-  gsim->setAlive(2, 1);
-  gsim->setAlive(1, 0);
+  sim_random();
 }
 
 void sim_exit() { delete gsim; }
@@ -56,8 +54,6 @@ void sim_iter() {
   last_iter_time_ns = end_tick - start_tick;
   play_last_tick = end_tick;
 }
-
-void sim_random() { gsim->randomiseGrid(SDL_GetTicks()); }
 
 void imgui_sim_start_menu() {
   if (!ImGui::Begin("start window")) {
