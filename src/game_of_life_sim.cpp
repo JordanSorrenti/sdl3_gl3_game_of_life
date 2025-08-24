@@ -5,9 +5,16 @@
 #include <stdlib.h>
 
 int gridIdxForCoord(int w, int h, int x, int y) {
-  // might want to instead wrap around automatically?
-  if (x < 0 || x >= w || y < 0 || y > h)
-    return -1;
+  // wraps around boundaries, assumes not outside by more than 1
+  if (x == -1)
+    x = w - 1;
+  else if (x == w)
+    x = 0;
+
+  if (y == -1)
+    y = h - 1;
+  else if (y == h)
+    y = 0;
   return y * w + x;
 }
 
