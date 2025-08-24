@@ -11,6 +11,7 @@
 #include <SDL3/SDL_video.h>
 #include <cstdio>
 #include <glad/glad.h>
+#include <stdlib.h>
 
 enum {
   GAME_OF_LIFE_SIM_CPU,
@@ -54,6 +55,43 @@ void sim_iter() {
   Uint64 end_tick = SDL_GetTicksNS();
   last_iter_time_ns = end_tick - start_tick;
   play_last_tick = end_tick;
+}
+
+// copied from wikipedia on 25/8/2025
+unsigned int xorshift_32(unsigned int seed) {
+  unsigned int rand_val = seed;
+  rand_val ^= rand_val << 13;
+  rand_val ^= rand_val << 17;
+  rand_val ^= rand_val << 5;
+  return rand_val;
+}
+
+void sim_random() {
+  // get randomized bit array
+  unsigned int current_seed = SDL_GetTicks();
+  // if (initial_seed == 0) initial_seed = 1; // wont overflow unless running
+  // for multiple days (i think?)
+  int bit_words_count = size[0] * size[1] / (sizeof(unsigned int) * 8);
+  /*
+  unsigned int *bit_buffer =
+      (unsigned int *)malloc(bit_words_count * sizeof(unsigned int));
+  bit_buffer[0] = xorshift_32(initial_seed);
+  */
+  for (int i = 0; i < bit_words_count; i++) {
+    current_seed = xorshift_32(current_seed);
+    // bit_buffer[i] = xorshift_32(bit_buffer[i - 1]);
+    for (int b = 0; b < (sizeof(unsigned int) * 8); b++) {
+      int idx = i * sizeof(unsigned int) * 8 + b;
+      int x = idx % size[0];
+      int y = idx / size[0];
+      // if bit b is set in random value
+      if (current_seed & (1 << b)) {
+        gsim->setAlive(x, y);
+      } else {
+        gsim->setDead(x, y);
+      }
+    }
+  }
 }
 
 void imgui_sim_start_menu() {
@@ -136,6 +174,10 @@ void imgui_sim_active_menu() {
     max_iters_per_frame = (iterations_per_second / frame_rate) +
                           ((iterations_per_second % frame_rate) != 0 ? 1 : 0);
     target_frame_time = 1000000000 /* 1s */ / iterations_per_second;
+  }
+
+  if (ImGui::Button("Randomise grid")) {
+    sim_random();
   }
 
   ImGui::End();
