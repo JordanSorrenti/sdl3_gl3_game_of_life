@@ -159,6 +159,15 @@ void play_sim() {
   }
 }
 
+SDL_Window *window;
+SDL_GLContext glcontext;
+GridDrawer *gdraw;
+int last_printed_iteration;
+unsigned int grid_texture;
+int should_quit;
+
+void main_loop();
+
 int main() {
   SDL_Init(SDL_INIT_VIDEO);
 
@@ -166,9 +175,8 @@ int main() {
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-  SDL_Window *window =
-      SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
-  SDL_GLContext glcontext = SDL_GL_CreateContext(window);
+  window = SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
+  glcontext = SDL_GL_CreateContext(window);
 
   gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
 
@@ -177,58 +185,62 @@ int main() {
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
 
-  GridDrawer gdraw = GridDrawer();
+  gdraw = new GridDrawer();
 
-  int should_quit = 0;
-  int last_printed_iteration = -1;
-  unsigned int grid_texture;
+  last_printed_iteration = -1;
+  grid_texture = 0;
+  should_quit = 0;
   while (!should_quit) {
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      ImGui_ImplSDL3_ProcessEvent(&event);
-      switch (event.type) {
-      case SDL_EVENT_QUIT:
-        should_quit = 1;
-        break;
-      }
-    }
-
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplSDL3_NewFrame();
-    ImGui::NewFrame();
-
-    // ImGui::ShowDemoWindow();
-
-    if (!sim_active) {
-      imgui_sim_start_menu();
-    }
-
-    if (sim_active) {
-      imgui_sim_active_menu();
-      if (sim_active) {
-
-        if (currently_playing) {
-          play_sim();
-        }
-
-        if (last_printed_iteration != gsim->getCurrentIteration()) {
-          // printf("Iteration %d:\n", gsim->getCurrentIteration());
-          // gsim->debugPrint();
-          last_printed_iteration = gsim->getCurrentIteration();
-          grid_texture = gsim->getGridTexture();
-        }
-      }
-    }
-
-    glViewport(0, 0, 720, 480);
-    ImGui::Render();
-    glClearColor(1.0, 0.0, 0.0, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);
-    if (sim_active)
-      gdraw.draw(grid_texture);
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-    SDL_GL_SwapWindow(window);
+    main_loop();
   }
 
   return 0;
+}
+
+void main_loop() {
+  SDL_Event event;
+  while (SDL_PollEvent(&event)) {
+    ImGui_ImplSDL3_ProcessEvent(&event);
+    switch (event.type) {
+    case SDL_EVENT_QUIT:
+      should_quit = 1;
+      break;
+    }
+  }
+
+  ImGui_ImplOpenGL3_NewFrame();
+  ImGui_ImplSDL3_NewFrame();
+  ImGui::NewFrame();
+
+  // ImGui::ShowDemoWindow();
+
+  if (!sim_active) {
+    imgui_sim_start_menu();
+  }
+
+  if (sim_active) {
+    imgui_sim_active_menu();
+    if (sim_active) {
+
+      if (currently_playing) {
+        play_sim();
+      }
+
+      if (last_printed_iteration != gsim->getCurrentIteration()) {
+        // printf("Iteration %d:\n", gsim->getCurrentIteration());
+        // gsim->debugPrint();
+        last_printed_iteration = gsim->getCurrentIteration();
+        grid_texture = gsim->getGridTexture();
+      }
+    }
+  }
+
+  glViewport(0, 0, 720, 480);
+  ImGui::Render();
+  glClearColor(1.0, 0.0, 0.0, 1.0);
+  glClear(GL_COLOR_BUFFER_BIT);
+  if (sim_active)
+    gdraw->draw(grid_texture);
+  ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+  SDL_GL_SwapWindow(window);
 }
