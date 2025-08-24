@@ -1,19 +1,22 @@
 CFLAGS+= -g -Wall -Iextern/glad/include -Iextern/imgui
 LIBS+= -lSDL3 -lm
 
-all: main.out
+all: build/main.out
 
-imgui.o: imgui_stu.cpp extern/imgui/*.cpp
+build:
+	mkdir build
+
+build/imgui.o: imgui_stu.cpp extern/imgui/*.cpp build
 	$(CXX) -c imgui_stu.cpp -o $@ -lSDL3 -lm
 
-main.out: stu.cpp src/*.cpp imgui.o
-	$(CXX) $(CFLAGS) -o $@ stu.cpp imgui.o $(LIBS)
+build/main.out: stu.cpp src/*.cpp build/imgui.o 
+	$(CXX) $(CFLAGS) -o $@ stu.cpp build/imgui.o $(LIBS)
 
 FORCE:
 
-run: main.out FORCE
-	./main.out
+run: build/main.out FORCE
+	./build/main.out
 
 clean: FORCE
-	rm -f main.out imgui.o
+	rm -rf build
 
