@@ -161,15 +161,6 @@ void play_sim() {
   for (int i = 0; i < iters; i++) {
     sim_iter();
   }
-  /*
-  int iter_count = 0;
-  while ((curr_tick - play_last_tick) > target_frame_time &&
-         iter_count < max_iters_per_frame) {
-    sim_iter();
-    iter_count++;
-    curr_tick = SDL_GetTicksNS();
-  }
-  */
 }
 
 int main() {
@@ -186,17 +177,11 @@ int main() {
   gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
 
   ImGui::CreateContext();
-  // ImGuiIO &io = ImGui::GetIO();
 
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
   ImGui_ImplOpenGL3_Init("#version 130");
 
   GridDrawer gdraw = GridDrawer();
-  /* for testing using renderdoc on first frame
-  sim_start(64, 64);
-  sim_active = true;
-  currently_playing = true;
-  */
 
   int should_quit = 0;
   int last_printed_iteration = -1;
@@ -216,7 +201,7 @@ int main() {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    ImGui::ShowDemoWindow();
+    // ImGui::ShowDemoWindow();
 
     if (!sim_active) {
       imgui_sim_start_menu();
