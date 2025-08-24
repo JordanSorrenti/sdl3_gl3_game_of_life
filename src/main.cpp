@@ -61,7 +61,7 @@ void sim_iter() {
 unsigned int xorshift_32(unsigned int seed) {
   unsigned int rand_val = seed;
   rand_val ^= rand_val << 13;
-  rand_val ^= rand_val << 17;
+  rand_val ^= rand_val >> 17;
   rand_val ^= rand_val << 5;
   return rand_val;
 }
@@ -80,7 +80,7 @@ void sim_random() {
   for (int i = 0; i < bit_words_count; i++) {
     current_seed = xorshift_32(current_seed);
     // bit_buffer[i] = xorshift_32(bit_buffer[i - 1]);
-    for (int b = 0; b < (sizeof(unsigned int) * 8); b++) {
+    for (int b = 0; b < (int)(sizeof(unsigned int) * 8); b++) {
       int idx = i * sizeof(unsigned int) * 8 + b;
       int x = idx % size[0];
       int y = idx / size[0];
