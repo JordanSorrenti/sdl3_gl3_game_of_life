@@ -13,6 +13,7 @@ public:
   virtual bool isAlive(int x, int y) = 0;
   virtual void setAlive(int x, int y) = 0;
   virtual void setDead(int x, int y) = 0;
+  virtual void randomiseGrid(unsigned int seed) = 0;
   virtual void iterate() = 0;
   virtual int getCurrentIteration() = 0;
 
@@ -31,6 +32,7 @@ public:
   bool isAlive(int x, int y);
   void setAlive(int x, int y);
   void setDead(int x, int y);
+  void randomiseGrid(unsigned int seed);
   void iterate();
   int getCurrentIteration();
 
@@ -60,6 +62,7 @@ public:
   bool isAlive(int x, int y);
   void setAlive(int x, int y);
   void setDead(int x, int y);
+  void randomiseGrid(unsigned int seed);
   void iterate();
   int getCurrentIteration();
   unsigned int getGridTexture();
@@ -79,6 +82,7 @@ private:
 
   void updateCPUGrid();
   void updateTexel(int x, int y, unsigned char value);
+  void updateGridFromCPUGrid();
 };
 
 #endif

@@ -56,6 +56,28 @@ void gridDebugPrint(unsigned char *grid, int width, int height) {
   }
 }
 
+void gridRandom(unsigned char *grid, int width, int height, unsigned int seed) {
+  unsigned int current_seed = seed;
+  // if (current_seed == 0) current_seed = 1; // wont overflow unless running
+  // for multiple days (i think?)
+  int bit_words_count = width * height / (sizeof(unsigned int) * 8);
+  for (int i = 0; i < bit_words_count; i++) {
+    // inline xorshift32, copied from wikipedia on 25/8/2025
+    current_seed ^= current_seed << 13;
+    current_seed ^= current_seed >> 17;
+    current_seed ^= current_seed << 5;
+    for (int b = 0; b < (int)(sizeof(unsigned int) * 8); b++) {
+      int idx = i * sizeof(unsigned int) * 8 + b;
+      // if bit b is set in randomised variable
+      if (current_seed & (1 << b)) {
+        grid[idx] = 255;
+      } else {
+        grid[idx] = 0;
+      }
+    }
+  }
+}
+
 int GameOfLifeSimCPU::idxForCoord(int x, int y) {
   return gridIdxForCoord(width, height, x, y);
 }
@@ -102,6 +124,11 @@ void GameOfLifeSimCPU::setDead(int x, int y) {
   if (idx < 0)
     return;
   grid[idx] = 0;
+}
+
+void GameOfLifeSimCPU::randomiseGrid(unsigned int seed) {
+  gridRandom(grid, width, height, seed);
+  texture_needs_updating = true;
 }
 
 void GameOfLifeSimCPU::iterate() {
@@ -300,6 +327,12 @@ bool GameOfLifeSimGPU::isAlive(int x, int y) {
 }
 void GameOfLifeSimGPU::setAlive(int x, int y) { updateTexel(x, y, 255); }
 void GameOfLifeSimGPU::setDead(int x, int y) { updateTexel(x, y, 0); }
+
+void GameOfLifeSimGPU::randomiseGrid(unsigned int seed) {
+  gridRandom(cpu_grid, width, height, seed);
+  updateGridFromCPUGrid();
+}
+
 void GameOfLifeSimGPU::iterate() {
   glBindFramebuffer(GL_FRAMEBUFFER, grid_framebuffer);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
@@ -348,4 +381,14 @@ void GameOfLifeSimGPU::updateTexel(int x, int y, unsigned char value) {
                   &value);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
   cpu_grid_needs_updating = true;
+}
+
+void GameOfLifeSimGPU::updateGridFromCPUGrid() {
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, grid_texture);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RED,
+                  GL_UNSIGNED_BYTE, cpu_grid);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  cpu_grid_needs_updating = false;
 }
