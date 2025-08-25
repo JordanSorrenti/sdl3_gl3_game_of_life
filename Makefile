@@ -3,15 +3,15 @@ LIBS+= -lSDL3 -lm
 
 all: build/main.out build_web/main.html
 
-build/imgui.o: imgui_stu.cpp extern/imgui/*.cpp build
-	mkdir build
+build/imgui.o: imgui_stu.cpp extern/imgui/*.cpp 
+	mkdir -p build
 	$(CXX) -c imgui_stu.cpp -o $@ -lSDL3 -lm
 
 build/main.out: stu.cpp src/*.cpp build/imgui.o 
 	$(CXX) $(CFLAGS) -o $@ stu.cpp build/imgui.o $(LIBS)
 
 build_web/imgui.o: imgui_stu.cpp extern/imgui/*.cpp
-	mkdir build_web
+	mkdir -p build_web
 	emcc -Iextern/SDL3_includes -c imgui_stu.cpp -o $@
 
 build_web/main.html: stu.cpp build_web/imgui.o src/*.cpp
