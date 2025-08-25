@@ -1,27 +1,20 @@
 CFLAGS+= -g -Wall -Iextern/glad/include -Iextern/imgui
 LIBS+= -lSDL3 -lm
 
-all: build/main.out build_web/main.html
+all: build_make/main.out
 
-build/imgui.o: imgui_stu.cpp extern/imgui/*.cpp 
-	mkdir -p build
+build_make/imgui.o: imgui_stu.cpp extern/imgui/*.cpp 
+	mkdir -p build_make
 	$(CXX) -c imgui_stu.cpp -o $@ -lSDL3 -lm
 
-build/main.out: stu.cpp src/*.cpp build/imgui.o 
-	$(CXX) $(CFLAGS) -o $@ stu.cpp build/imgui.o $(LIBS)
-
-build_web/imgui.o: imgui_stu.cpp extern/imgui/*.cpp
-	mkdir -p build_web
-	emcc -Iextern/SDL3_includes -c imgui_stu.cpp -o $@
-
-build_web/main.html: stu.cpp build_web/imgui.o src/*.cpp
-	emcc -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH -Iextern/SDL3_includes -Iextern/glad/include -Iextern/imgui -o $@ stu.cpp build_web/imgui.o build_web/libSDL3.a -lm
+build_make/main.out: stu.cpp src/*.cpp build_make/imgui.o 
+	$(CXX) $(CFLAGS) -o $@ stu.cpp build_make/imgui.o $(LIBS)
 
 FORCE:
 
-run: build/main.out FORCE
-	./build/main.out
+run: build_make/main.out FORCE
+	./build_make/main.out
 
 clean: FORCE
-	rm -rf build build_web
+	rm -rf build build_make build_web
 
