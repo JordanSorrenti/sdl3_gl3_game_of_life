@@ -24,6 +24,7 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
       ""
 #ifdef __EMSCRIPTEN__
       "#version 300 es\n"
+      "precision highp float;\n"
 #else
       "#version 330 core\n"
 #endif

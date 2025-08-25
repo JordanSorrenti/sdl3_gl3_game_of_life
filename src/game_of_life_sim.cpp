@@ -98,6 +98,7 @@ void GameOfLifeSimCPU::init(int width, int height) {
   this->width = width;
   this->height = height;
   current_iteration = 0;
+  glGenTextures(1, &grid_texture);
   has_init = true;
 }
 
@@ -156,9 +157,6 @@ int GameOfLifeSimCPU::getCurrentIteration() { return current_iteration; }
 
 unsigned int GameOfLifeSimCPU::getGridTexture() {
   if (texture_needs_updating) {
-    if (grid_texture == 0) {
-      glGenTextures(1, &grid_texture);
-    }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, grid_texture);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -244,27 +242,17 @@ void GameOfLifeSimGPU::init(int width, int height) {
         ""
 #ifdef __EMSCRIPTEN__
         "#version 300 es\n"
+        "precision highp float;\n"
 #else
         "#version 330 core\n"
 #endif
         "in vec2 uv;\n"
         "out vec4 frag_color;\n"
         "uniform sampler2D grid_tex;\n"
-        /*
-"const ivec2 offsets[8] = ivec2[8]( ivec2(-1,-1), ivec2(0,-1), "
-"ivec2(1,-1), ivec2(-1, 0), ivec2(1, 0), ivec2(-1, 1), ivec2(0, 1), "
-"ivec2(1, 1) );\n"
-        */
         "void main(){\n"
         "\tvec3 dead_color = vec3(0.0,0.0,0.0);\n"
         "\tvec3 alive_color = vec3(1.0,1.0,1.0);\n"
         "\tint neighbor_count = 0;\n"
-        /*
-"\tfor (int i = 0; i < 8; i++){\n"
-"\t\tif (textureOffset(grid_tex, uv, offsets[i]).r != 0.0) "
-"neighbor_count++;\n"
-"\t}\n"
-        */
         "\tif (textureOffset(grid_tex, uv, ivec2(-1,-1)).r != 0.0) "
         "neighbor_count++;\n"
         "\tif (textureOffset(grid_tex, uv, ivec2(0,-1)).r != 0.0) "
