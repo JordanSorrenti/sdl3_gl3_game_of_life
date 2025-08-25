@@ -1,3 +1,4 @@
+#define IMGUI_IMPL_OPENGL_ES3
 #include "extern/imgui/imgui.cpp"
 #include "extern/imgui/imgui_demo.cpp"
 #include "extern/imgui/imgui_draw.cpp"

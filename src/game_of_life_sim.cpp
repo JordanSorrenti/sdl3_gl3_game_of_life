@@ -226,7 +226,12 @@ void GameOfLifeSimGPU::init(int width, int height) {
 
   {
 
-    const char *vert_str = "#version 330 core\n"
+    const char *vert_str = ""
+#ifdef __EMSCRIPTEN__
+                           "#version 300 es\n"
+#else
+                           "#version 330 core\n"
+#endif
                            "in vec2 vert_uv;\n"
                            "out vec2 uv;\n"
                            "void main(){\n"
@@ -236,7 +241,12 @@ void GameOfLifeSimGPU::init(int width, int height) {
                            "}\n";
 
     const char *frag_str =
+        ""
+#ifdef __EMSCRIPTEN__
+        "#version 300 es\n"
+#else
         "#version 330 core\n"
+#endif
         "in vec2 uv;\n"
         "out vec4 frag_color;\n"
         "uniform sampler2D grid_tex;\n"

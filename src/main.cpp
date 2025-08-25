@@ -126,8 +126,10 @@ void imgui_sim_active_menu() {
     ImGui::EndDisabled();
   if (last_iter_time_ns != 0) {
     ImGui::SameLine();
-    ImGui::Text("Iteration ms: %lu.%lu", last_iter_time_ns / 1000000,
-                last_iter_time_ns - ((last_iter_time_ns / 1000000) * 1000000));
+    ImGui::Text("Iteration ms: %lu.%lu",
+                (unsigned long)(last_iter_time_ns / 1000000),
+                (unsigned long)(last_iter_time_ns -
+                                ((last_iter_time_ns / 1000000) * 1000000)));
   }
 
   if (currently_playing != to_play)
@@ -188,7 +190,7 @@ int main() {
   ImGui::CreateContext();
 
   ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
-  ImGui_ImplOpenGL3_Init("#version 130");
+  ImGui_ImplOpenGL3_Init();
 
   gdraw = new GridDrawer();
 

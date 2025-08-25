@@ -19,7 +19,7 @@ build_web/imgui.o: imgui_stu.cpp extern/imgui/*.cpp build_web
 	emcc -Iextern/SDL3_includes -c imgui_stu.cpp -o $@
 
 build_web/main.html: stu.cpp build_web/imgui.o src/*.cpp
-	emcc -Iextern/SDL3_includes -Iextern/glad/include -Iextern/imgui -o $@ stu.cpp build_web/imgui.o build_web/libSDL3.a -lm
+	emcc -sMAX_WEBGL_VERSION=2 -Iextern/SDL3_includes -Iextern/glad/include -Iextern/imgui -o $@ stu.cpp build_web/imgui.o build_web/libSDL3.a -lm
 
 FORCE:
 
