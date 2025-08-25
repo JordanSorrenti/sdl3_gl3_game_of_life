@@ -37,7 +37,11 @@ int size[2] = {64, 64};
 int game_of_life_impl = GAME_OF_LIFE_SIM_CPU;
 
 const int MIN_GRID_DIMENSION = 16;
+#ifdef __EMSCRIPTEN__
+const int MAX_GRID_DIMENSION = 2048;
+#else
 const int MAX_GRID_DIMENSION = 4096;
+#endif
 
 void sim_random() { gsim->randomiseGrid(SDL_GetTicks()); }
 
