@@ -1,5 +1,5 @@
 #ifdef __EMSCRIPTEN__
-#define IMGUI_IMPL_OPENGL_ES3
+#define IMGUI_IMPL_OPENGL_ES2
 #endif
 #include "extern/imgui/imgui.cpp"
 #include "extern/imgui/imgui_demo.cpp"
