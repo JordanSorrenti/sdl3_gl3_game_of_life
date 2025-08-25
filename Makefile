@@ -23,5 +23,5 @@ run: build/main.out FORCE
 	./build/main.out
 
 clean: FORCE
-	rm -rf build
+	rm -rf build build_web
 
