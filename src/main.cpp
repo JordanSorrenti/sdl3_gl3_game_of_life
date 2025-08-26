@@ -35,6 +35,7 @@ int frame_rate = 60;
 bool sim_active = false;
 int size[2] = {64, 64};
 int game_of_life_impl = GAME_OF_LIFE_SIM_CPU;
+int screen_width = 720, screen_height = 480;
 
 const int MIN_GRID_DIMENSION = 16;
 #ifdef __EMSCRIPTEN__
@@ -186,7 +187,8 @@ int main() {
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-  window = SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
+  window = SDL_CreateWindow("sdl3_game_of_life", screen_width, screen_height,
+                            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
   glcontext = SDL_GL_CreateContext(window);
 
   gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
@@ -217,6 +219,10 @@ void main_loop() {
   while (SDL_PollEvent(&event)) {
     ImGui_ImplSDL3_ProcessEvent(&event);
     switch (event.type) {
+    case SDL_EVENT_WINDOW_RESIZED:
+      screen_width = event.window.data1;
+      screen_height = event.window.data2;
+      break;
     case SDL_EVENT_QUIT:
 #ifdef __EMSCRIPTEN__
       emscripten_cancel_main_loop(); /* this should "kill" the app. */
@@ -254,7 +260,7 @@ void main_loop() {
     }
   }
 
-  glViewport(0, 0, 720, 480);
+  glViewport(0, 0, screen_width, screen_height);
   ImGui::Render();
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
